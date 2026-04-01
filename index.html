@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Beetle 3D</title>
+  <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+
+  <script>
+    AFRAME.registerComponent('fit-model', {
+      schema: {
+        size: { default: 2 }
+      },
+
+      init: function () {
+        this.el.addEventListener('model-loaded', () => {
+          const obj = this.el.getObject3D('mesh');
+          if (!obj) return;
+
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+
+          box.getSize(size);
+          box.getCenter(center);
+
+          const maxDim = Math.max(size.x, size.y, size.z);
+          const scale = this.data.size / maxDim;
+
+          obj.scale.set(scale, scale, scale);
+
+          const newBox = new THREE.Box3().setFromObject(obj);
+          const newCenter = new THREE.Vector3();
+          const newSize = new THREE.Vector3();
+
+          newBox.getCenter(newCenter);
+          newBox.getSize(newSize);
+
+          obj.position.x -= newCenter.x;
+          obj.position.y -= newBox.min.y;
+          obj.position.z -= newCenter.z;
+
+          console.log('Modelo ajustado');
+          console.log('Tamaño original:', size);
+          console.log('Escala aplicada:', scale);
+        });
+      }
+    });
+  </script>
+</head>
+
+<body>
+  <a-scene>
+
+    <a-assets>
+      <a-asset-item id="carro" src="beetle.glb"></a-asset-item>
+    </a-assets>
+
+    <!-- Piso -->
+    <a-plane
+      position="0 0 -4"
+      rotation="-90 0 0"
+      width="12"
+      height="12"
+      color="#7BC8A4">
+    </a-plane>
+
+    <!-- Cielo -->
+    <a-sky color="#ECECEC"></a-sky>
+
+    <!-- Luces -->
+    <a-entity light="type: ambient; intensity: 1.2"></a-entity>
+    <a-entity light="type: directional; intensity: 1" position="2 4 3"></a-entity>
+
+    <!-- Cámara -->
+    <a-entity position="0 2 6">
+      <a-camera></a-camera>
+    </a-entity>
+
+    <!-- Modelo -->
+    <a-entity
+      gltf-model="#carro"
+      fit-model="size: 6"
+      position="3 5 0"
+      rotation="0 -30 0">
+</a-entity>
+
+  </a-scene>
+</body>
+</html>
